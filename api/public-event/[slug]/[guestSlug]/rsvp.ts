@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { prisma } from "../../../../../lib/db.js";
+import { prisma } from "../../../../lib/db.js";
 import {
   HttpError,
   getQueryParam,
   handleApiError,
   parseJsonBody,
-} from "../../../../../lib/http.js";
+} from "../../../../lib/http.js";
 
 const allowedStatuses = ["ATTENDING", "NOT_ATTENDING", "MAYBE", "PENDING"];
 

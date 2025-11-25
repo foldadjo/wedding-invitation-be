@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { prisma } from "../../../../lib/db.js";
+import { prisma } from "../../../lib/db.js";
 import {
   HttpError,
   getQueryParam,
   handleApiError,
   parseJsonBody,
-} from "../../../../lib/http.js";
+} from "../../../lib/http.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
