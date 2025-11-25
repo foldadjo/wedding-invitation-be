@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MASTER
+  COUPLE
+}
+
+enum SubscriptionType {
+  BEGINNER
+  PRO
+  ULTIMATE
+  COIN_SUPER
+}
+
+enum MediaType {
+  COVER
+  GALLERY
+}
+
+enum RsvpStatus {
+  PENDING
+  ATTENDING
+  NOT_ATTENDING
+  MAYBE
+}
+
+model User {
+  id           String   @id @default(uuid())
+  role         Role
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  events       Event[]  @relation("CoupleEvents")
+}
+
+model Event {
+  id                String           @id @default(uuid())
+  slug              String           @unique
+  coupleUser        User             @relation("CoupleEvents", fields: [coupleUserId], references: [id])
+  coupleUserId      String
+  brideName         String
+  groomName         String
+  subscriptionType  SubscriptionType
+  themeCode         String
+  subthemeCode      String
+  colorSchemeCode   String
+  eventDatetime     DateTime
+  locationName      String
+  locationAddress   String
+  locationMapsUrl   String
+  story             String
+  musicUrl          String?
+  bankAccountName   String
+  bankAccountNumber String
+  galleryLimit      Int
+  expiresAt         DateTime?
+  canScanBarcode    Boolean @default(false)
+  canScanNfc        Boolean @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  guests            Guest[]
+  comments          Comment[]
+  media             Media[]
+}
+
+model Guest {
+  id             String   @id @default(uuid())
+  event          Event    @relation(fields: [eventId], references: [id])
+  eventId        String
+  slug           String
+  fullName       String
+  phone          String?
+  invitationUrl  String
+  qrCodeToken    String   @unique
+  checkedInAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  rsvps          Rsvp[]
+
+  @@unique([eventId, slug])
+}
+
+model Rsvp {
+  id        String     @id @default(uuid())
+  guest     Guest      @relation(fields: [guestId], references: [id])
+  guestId   String
+  status    RsvpStatus
+  message   String?
+  updatedAt DateTime   @updatedAt
+
+  @@unique([guestId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  event     Event    @relation(fields: [eventId], references: [id])
+  eventId   String
+  guestName String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id                 String    @id @default(uuid())
+  event              Event     @relation(fields: [eventId], references: [id])
+  eventId            String
+  type               MediaType
+  cloudinaryPublicId String
+  url                String
+  createdAt          DateTime  @default(now())
+}
